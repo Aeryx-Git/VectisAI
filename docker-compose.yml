@@ -1,0 +1,19 @@
+# n8n + Gotenberg (turns the HTML CV into a PDF with headless Chromium)
+# Start / update:  docker compose up -d      then open http://localhost:5678
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      - GENERIC_TIMEZONE=Europe/Berlin
+      - TZ=Europe/Berlin
+    volumes:
+      - n8n_data:/home/node/.n8n          # workflows, credentials, "already seen jobs" memory
+      - ./files:/home/node/.n8n-files     # backlog.json lives here (visible on your PC in the "files" folder)
+  gotenberg:
+    image: gotenberg/gotenberg:8
+    restart: unless-stopped
+volumes:
+  n8n_data:

@@ -1,0 +1,14 @@
+# Runtime data – machine-generated, changes every day
+files/seen.json
+files/backlog.json
+files/internship.json
+files/Praktikantstelle_Backlog.json
+files/seen-food.json
+
+# n8n Docker volume (not stored in repo)
+n8n_data/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
