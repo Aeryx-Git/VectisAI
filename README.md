@@ -123,13 +123,13 @@ You will see a block at the top marked `// ===== EDIT HERE =====`. Everything be
 ```js
 // ===== EDIT HERE =====
 // German search terms  → "Werkstudent <term>" and "Praktikum <term>"
-const deFields = ["Data Science", "Automatisierung", "Embedded", "Mechatronik"];
+const deFields = [" FILL HERE "]; Example "Data Science", "AI", "Automatisierung", "Embedded", "Mechatronik
 
 // English search terms → "Working Student <term>" and "Internship <term>"
-const enFields = ["Data Science", "Automation", "Embedded", "Robotics"];
+const enFields = [" FILL HERE "]; Example "Data Science", "AI", "Automation", "Embedded", "Robotics
 
 // Companies to follow (searched with all 4 title variants)
-const companies = ["Infineon"];
+const companies = [" FILL HERE "]; Example "Infineon", " BMW"
 
 const cfg = {
   location:          "München",  radius: 25,          // Werkstudent city + km radius
@@ -140,11 +140,11 @@ const cfg = {
   contact: {
     name:         "YOUR_FULL_NAME",
     street:       "YOUR_STREET",
-    city:         "YOUR_CITY_POSTCODE",   // e.g. "80809 München"
+    city:         "YOUR_CITY_POSTCODE",   // e.g. "12345 München"
     email:        "YOUR_EMAIL",           // shown on the CV header
     phone:        "YOUR_PHONE",
     links:        "YOUR_GITHUB",          // GitHub / LinkedIn / portfolio
-    availability: "",                     // e.g. "15 Std./Woche, ab 01.03.2027"
+    availability: "",                     // Optional e.g. "15 Std./Woche, ab 01.03.2027"
     birthdate:    "",                     // optional — leave "" to omit
     nationality:  ""                      // optional — leave "" to omit
   },
@@ -152,9 +152,6 @@ const cfg = {
   minScore: 60,      // 0–100 — only jobs at or above this score get a PDF
   maxNew:   8,       // max PDFs generated per day (English jobs come first)
   ignoreSeen: false, // true = test mode: show all jobs again without saving state
-
-  adzunaId:  "YOUR_ADZUNA_KEY", // free key at developer.adzuna.com — leave "" to skip
-  adzunaKey: "YOUR_ADZUNA_KEY",
 
   exclude: ["Senior", "Bachelorarbeit", "Masterarbeit", "Abschlussarbeit"]
 };
@@ -291,3 +288,4 @@ Once the LLM gives you the output, paste it between the backticks in the **"Buil
 | Run at a different time | Edit the cron in the **Schedule trigger** node (`30 7 * * *` = 07:30 daily) |
 | Change max PDFs per day | Raise or lower `maxNew` |
 | Stop titles like "Senior" | Add them to the `exclude` list |
+
