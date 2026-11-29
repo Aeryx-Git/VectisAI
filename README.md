@@ -13,29 +13,101 @@ An n8n workflow that searches LinkedIn, Bundesagentur für Arbeit, WorkingStuden
 ## Setup overview
 
 ```
-1. Start Docker          → n8n runs at http://localhost:5678
-2. Gemini API key        → AI that writes and scores your CV
-3. Email (SMTP) key      → sends you the results
-4. Import workflows      → load both JSON files into n8n
-5. Edit Config node      → your name, location, what jobs to search
-6. Edit PROFILE block    → your CV in the format the AI expects
+1. Install Docker        → the program that runs n8n on your PC
+2. Get the project files → clone or download this repository
+3. Start n8n             → n8n runs at http://localhost:5678
+4. Gemini API key        → AI that writes and scores your CV
+5. Email (SMTP) key      → sends you the results
+6. Import workflows      → load both JSON files into n8n
+7. Edit Config node      → your name, location, what jobs to search
+8. Edit PROFILE block    → your CV in the format the AI expects
 ```
+
+> [!NOTE] n8n runs on **your own computer**. The daily schedule only fires while your PC is on and Docker is running. If the PC is off at 07:30, the run is skipped.
 
 ---
 
-## 1. Start Docker
+## 1. Install Docker
+
+Docker is a free program that runs n8n in an isolated container, so you don't have to install n8n, Node.js, or anything else yourself. You only need to do this once.
+
+### Windows
+
+1. Download **Docker Desktop** from **https://www.docker.com/products/docker-desktop/** and choose *Download for Windows* (AMD64 for most PCs, ARM64 for Snapdragon laptops)
+2. Run the installer. Leave **Use WSL 2 instead of Hyper-V** ticked
+3. Restart your PC if the installer asks
+4. Start **Docker Desktop** from the Start menu and accept the terms (signing in is optional and not needed)
+5. Wait until the whale icon in the taskbar stops animating and Docker Desktop says **Engine running**
+
+### macOS
+
+1. Download **Docker Desktop** from **https://www.docker.com/products/docker-desktop/**. Choose *Apple Silicon* for M1/M2/M3/M4 Macs, or *Intel chip* for older Macs (Apple menu → About This Mac shows which you have)
+2. Open the `.dmg` and drag Docker into **Applications**
+3. Start Docker from Applications and accept the terms
+4. Wait until the whale icon in the menu bar says Docker is running
+
+### Linux
+
+Install Docker Engine plus the Compose plugin by following the official guide for your distribution: **https://docs.docker.com/engine/install/**. On Ubuntu/Debian the quick way is:
+
+```bash
+curl -fsSL https://get.docker.com | sh
+sudo usermod -aG docker $USER   # then log out and back in
+```
+
+### Check that it works
+
+Open a terminal (Windows: **PowerShell**) and run:
+
+```bash
+docker --version
+docker compose version
+```
+
+Both should print a version number. If you get "command not found", Docker isn't installed correctly or Docker Desktop isn't running yet.
+
+> [!TIP] In Docker Desktop → **Settings → General**, tick **Start Docker Desktop when you sign in to your computer**. That way n8n is ready every morning without you opening anything.
+
+---
+
+## 2. Get the project files
+
+You need this repository's files on your PC (`docker-compose.yml`, the two workflow JSON files, and so on).
+
+**Option A: with Git** (recommended, installed from https://git-scm.com/downloads if you don't have it):
+
+```bash
+git clone https://github.com/Aeryx-Git/VectisAI.git
+cd VectisAI
+```
+
+**Option B: without Git:** on the GitHub page click **Code → Download ZIP**, unzip it, and open a terminal inside the unzipped folder.
+
+---
+
+## 3. Start n8n
+
+Make sure Docker Desktop is running, then run this inside the project folder (the one containing `docker-compose.yml`):
 
 ```bash
 docker compose up -d
 ```
 
-Open **http://localhost:5678** and create a free local n8n account (no payment required).
+The first start downloads n8n and can take a few minutes. When it finishes, open **http://localhost:5678** and create a free local n8n account (no payment required). This account exists only on your PC.
 
-> [!NOTE] The `files/` folder on your PC maps into the container. `seen.json` and `backlog.json` are written here automatically — do not delete them while the workflow is running.
+Useful commands:
+
+```bash
+docker compose ps        # is it running?
+docker compose logs -f   # see what n8n is doing (Ctrl+C to leave)
+docker compose down      # stop n8n
+```
+
+> [!NOTE] The `files/` folder on your PC maps into the container. `seen.json` and `backlog.json` are written here automatically. Do not delete them while the workflow is running.
 
 ---
 
-## 2. Create a Gemini API key
+## 4. Create a Gemini API key
 
 The workflow calls Gemini to score jobs and write your tailored CV.
 
@@ -58,7 +130,7 @@ The workflow calls Gemini to score jobs and write your tailored CV.
 
 ---
 
-## 3. Create an email (SMTP) key
+## 5. Create an email (SMTP) key
 
 The workflow sends you two emails each morning: a job list and (separately) the PDFs.
 
@@ -100,9 +172,9 @@ Gmail blocks normal passwords for apps. You need an **App Password**.
 
 ---
 
-## 4. Import the workflows
+## 6. Import the workflows
 
-1. In n8n, click **+ New workflow → Import from file**
+1. In n8n, create a new workflow (**+** button), then click the **⋯** menu in the top-right → **Import from file**
 2. Import `VectisAI - Automatic Job Finder and Applicator.json`
 3. Repeat for `VectisAI - Reviewer.json`
 4. Open each workflow — any node with a red border needs you to pick the matching credential
@@ -110,11 +182,11 @@ Gmail blocks normal passwords for apps. You need an **App Password**.
 
 ---
 
-## 5. Edit the Config node
+## 7. Edit the Config node
 
 The **Config** node is the first place you edit. It controls your contact details, what jobs to search for, and where.
 
-**How to open it:** in the main workflow, click the node named **Config** → click the pencil icon to edit the code.
+**How to open it:** open `VectisAI - Automatic Job Finder and Applicator` in n8n, double-click the node named **Config**, and edit the code in the window that opens. Close the window and press **Save** (Ctrl+S) when done.
 
 You will see a block at the top marked `// ===== EDIT HERE =====`. Everything below that line and before `// ====================` is yours to change.
 
@@ -123,13 +195,13 @@ You will see a block at the top marked `// ===== EDIT HERE =====`. Everything be
 ```js
 // ===== EDIT HERE =====
 // German search terms  → "Werkstudent <term>" and "Praktikum <term>"
-const deFields = [" FILL HERE "]; Example "Data Science", "AI", "Automatisierung", "Embedded", "Mechatronik
+const deFields = ["Data Science", "KI", "Automatisierung", "Embedded", "Mechatronik"];   // replace with your own
 
 // English search terms → "Working Student <term>" and "Internship <term>"
-const enFields = [" FILL HERE "]; Example "Data Science", "AI", "Automation", "Embedded", "Robotics
+const enFields = ["Data Science", "AI", "Automation", "Embedded", "Robotics"];           // replace with your own
 
 // Companies to follow (searched with all 4 title variants)
-const companies = [" FILL HERE "]; Example "Infineon", " BMW"
+const companies = ["Infineon", "BMW"];                                                   // replace with your own
 
 const cfg = {
   location:          "München",  radius: 25,          // Werkstudent city + km radius
@@ -144,7 +216,7 @@ const cfg = {
     email:        "YOUR_EMAIL",           // shown on the CV header
     phone:        "YOUR_PHONE",
     links:        "YOUR_GITHUB",          // GitHub / LinkedIn / portfolio
-    availability: "",                     // Optional e.g. "15 Std./Woche, ab 01.03.2027"
+    availability: "",                     // optional, e.g. "15 Std./Woche, ab 01.03.2027"
     birthdate:    "",                     // optional — leave "" to omit
     nationality:  ""                      // optional — leave "" to omit
   },
@@ -187,11 +259,11 @@ Paste the three arrays directly into the Config node, replacing the existing one
 
 ---
 
-## 6. Edit the PROFILE block (your CV)
+## 8. Edit the PROFILE block (your CV)
 
 The **PROFILE** is inside the **"Build Gemini request"** node. It is the **only source of truth** the AI uses to write your CV and cover letter — if something is not in PROFILE, the model will not claim it.
 
-**How to open it:** in the main workflow, click the node named **Build Gemini request** → edit the code.
+**How to open it:** in the same workflow, double-click the node named **Build Gemini request** and edit the code. Press **Save** (Ctrl+S) when done.
 
 Look for the section starting with:
 ```js
@@ -275,6 +347,20 @@ Paste this prompt into ChatGPT, Gemini, or Claude:
 ---
 
 Once the LLM gives you the output, paste it between the backticks in the **"Build Gemini request"** node, replacing the existing PROFILE text.
+
+---
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `docker: command not found` | Docker isn't installed, or the terminal was opened before installing. Close and reopen it |
+| `Cannot connect to the Docker daemon` / `error during connect` | Docker Desktop isn't running. Start it and wait for **Engine running** |
+| `http://localhost:5678` doesn't load | Run `docker compose ps`. If n8n isn't listed, run `docker compose up -d` again and check `docker compose logs` |
+| Port 5678 already in use | Another program uses it. Stop that program, or change the left number in `5678:5678` in `docker-compose.yml` |
+| Windows: WSL 2 error | Run `wsl --install` in an admin PowerShell, restart, then start Docker Desktop |
+| Workflow node has a red border | Open it and select the matching credential (Gemini key or `SMTP account`) |
+| No email arrived | Check the spam folder, then re-test the SMTP credential. Gmail needs an App Password |
 
 ---
 
